@@ -10,6 +10,15 @@ export interface Reservation {
     createdAt: Date;
 }
 
+export interface Lab {
+    id: string;
+    name: string;
+    capacity: string;
+    equipment: string;
+    status: 'active' | 'maintenance';
+    description: string;
+}
+
 // Datos de prueba iniciales
 let mockReservations: Reservation[] = [
     {
@@ -85,4 +94,83 @@ export const mockCancelReservation = async (reservationId: string): Promise<bool
 // Limpiar datos de prueba (para testing)
 export const mockClearData = () => {
     mockReservations = [];
+};
+
+// ===== MOCK DATA PARA LABORATORIOS =====
+
+let mockLabs: Lab[] = [
+    {
+        id: 'lab-1',
+        name: 'Laboratorio 101',
+        capacity: '20 PCs',
+        equipment: 'Computadoras Dell, Proyector, Pizarra Digital',
+        status: 'active',
+        description: 'Laboratorio de programación básica'
+    },
+    {
+        id: 'lab-2',
+        name: 'Laboratorio 102',
+        capacity: '15 PCs',
+        equipment: 'Computadoras HP, Impresora 3D',
+        status: 'active',
+        description: 'Laboratorio de diseño y manufactura'
+    },
+    {
+        id: 'lab-3',
+        name: 'Laboratorio 201',
+        capacity: '25 PCs',
+        equipment: 'Estaciones de trabajo potentes, VR headsets',
+        status: 'maintenance',
+        description: 'Laboratorio de realidad virtual (en mantenimiento)'
+    }
+];
+
+export const mockGetLabs = async (): Promise<Lab[]> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            console.log('📝 MOCK: Laboratorios obtenidos:', mockLabs.length);
+            resolve([...mockLabs]);
+        }, 500);
+    });
+};
+
+export const mockAddLab = async (labData: Omit<Lab, 'id'>): Promise<Lab> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const newLab: Lab = {
+                id: `lab-${Date.now()}`,
+                ...labData
+            };
+            mockLabs.push(newLab);
+            console.log('📝 MOCK: Laboratorio agregado:', newLab);
+            resolve(newLab);
+        }, 800);
+    });
+};
+
+export const mockUpdateLab = async (id: string, labData: Partial<Lab>): Promise<boolean> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const index = mockLabs.findIndex(lab => lab.id === id);
+            if (index !== -1) {
+                mockLabs[index] = { ...mockLabs[index], ...labData };
+                console.log('📝 MOCK: Laboratorio actualizado:', mockLabs[index]);
+                resolve(true);
+            } else {
+                resolve(false);
+            }
+        }, 800);
+    });
+};
+
+export const mockDeleteLab = async (id: string): Promise<boolean> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const initialLength = mockLabs.length;
+            mockLabs = mockLabs.filter(lab => lab.id !== id);
+            const deleted = mockLabs.length < initialLength;
+            console.log('📝 MOCK: Laboratorio eliminado:', id, deleted);
+            resolve(deleted);
+        }, 500);
+    });
 };
