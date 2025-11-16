@@ -1,28 +1,72 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { saveReservation } from '../src/services/reservationService';
+
+// Definir interfaz para el laboratorio
+interface Lab {
+    id: string;
+    name: string;
+    capacity: string;
+    equipment: string;
+    status: string;
+    image: string;
+}
 
 export default function ReservationFormScreen() {
     const router = useRouter();
     const params = useLocalSearchParams();
-    const lab = JSON.parse(params.lab as string);
+    const lab = JSON.parse(params.lab as string) as Lab;
 
     const [studentName, setStudentName] = useState('');
     const [studentId, setStudentId] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleReservation = () => {
+    const handleReservation = async () => {
         if (!studentName.trim() || !studentId.trim()) {
-            Alert.alert('Error', 'Por favor completa todos los campos');
+            Alert.alert('❌ Error', 'Por favor completa todos los campos');
             return;
         }
 
-        // Mostrar mensaje de confirmación
-        alert(`¡RESERVA CONFIRMADA!\n\nLaboratorio: ${lab.name}\nEstudiante: ${studentName}\nCarnet de identidad: ${studentId}\n\nCódigo: ${lab.name}-${Date.now()}`);
+        setLoading(true);
 
-        // Regresar al inicio después de 2 segundos
-        setTimeout(() => {
-            router.push('/');
-        }, 2000);
+        try {
+            // Guardar en Firebase
+            const reservationId = await saveReservation({
+                labId: lab.id,
+                labName: lab.name,
+                studentName: studentName.trim(),
+                studentId: studentId.trim(),
+                reservationDate: new Date().toISOString(),
+                status: 'active'
+            });
+
+            // Mostrar confirmación con Alert.alert
+            Alert.alert(
+                '🎉 ¡RESERVA CONFIRMADA!',
+                `Laboratorio: ${lab.name}\nEstudiante: ${studentName}\nCarné: ${studentId}\nCódigo: ${reservationId}\n\nLa reserva se ha guardado correctamente.`,
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => {
+                            setStudentName('');
+                            setStudentId('');
+                            router.push('/' as any);
+                        }
+                    }
+                ]
+            );
+
+        } catch (error) {
+            Alert.alert(
+                '❌ Error',
+                'No se pudo guardar la reserva. Intenta nuevamente.',
+                [{ text: 'OK' }]
+            );
+            console.error('Error:', error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -40,17 +84,25 @@ export default function ReservationFormScreen() {
                 placeholder="Tu nombre completo"
                 value={studentName}
                 onChangeText={setStudentName}
+                editable={!loading}
             />
 
             <TextInput
                 style={styles.input}
-                placeholder="Carnet de identidad"
+                placeholder="Número de carné"
                 value={studentId}
                 onChangeText={setStudentId}
+                editable={!loading}
             />
 
-            <TouchableOpacity style={styles.button} onPress={handleReservation}>
-                <Text style={styles.buttonText}>CONFIRMAR RESERVA</Text>
+            <TouchableOpacity
+                style={[styles.button, loading && styles.buttonDisabled]}
+                onPress={handleReservation}
+                disabled={loading}
+            >
+                <Text style={styles.buttonText}>
+                    {loading ? 'GUARDANDO...' : 'CONFIRMAR RESERVA'}
+                </Text>
             </TouchableOpacity>
         </View>
     );
@@ -96,6 +148,7 @@ const styles = StyleSheet.create({
         marginBottom: 15,
         borderWidth: 1,
         borderColor: '#E2E8F0',
+        fontSize: 16,
     },
     button: {
         backgroundColor: '#3B82F6',
@@ -103,6 +156,9 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         alignItems: 'center',
         marginTop: 10,
+    },
+    buttonDisabled: {
+        backgroundColor: '#9CA3AF',
     },
     buttonText: {
         color: 'white',

@@ -19,10 +19,22 @@ export default function HomeScreen() {
 
             <TouchableOpacity
                 style={[styles.button, styles.secondaryButton]}
-                onPress={() => alert('Próximamente: Mis Reservas')}
+                onPress={() => router.push('/MyReservations')}
             >
                 <Text style={styles.buttonText}>MIS RESERVAS</Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+                style={[styles.button, styles.debugButton]}
+                onPress={() => router.push('/DebugScreen')}
+            >
+                <Text style={styles.buttonText}>🔧 MODO DEBUG</Text>
+            </TouchableOpacity>
+
+            <View style={styles.statusBar}>
+                <Text style={styles.statusText}>Estado: ✅ Datos Locales</Text>
+                <Text style={styles.statusText}>Firebase: ❌ No configurado</Text>
+            </View>
         </View>
     );
 }
@@ -58,9 +70,25 @@ const styles = StyleSheet.create({
     secondaryButton: {
         backgroundColor: '#64748B',
     },
+    debugButton: {
+        backgroundColor: '#F59E0B',
+        marginTop: 30,
+    },
     buttonText: {
         color: 'white',
         fontSize: 18,
         fontWeight: 'bold',
+    },
+    statusBar: {
+        position: 'absolute',
+        bottom: 20,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        padding: 10,
+        borderRadius: 5,
+    },
+    statusText: {
+        color: 'white',
+        fontSize: 12,
+        textAlign: 'center',
     },
 });
